@@ -7,11 +7,12 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
-import org.springframework.data.domain.Pageable;
 
 import com.chandan.dto.ProductDto;
+import com.chandan.dto.ProductResponse;
 import com.chandan.model.Product;
 import com.chandan.repository.ProductRepo;
 
@@ -25,19 +26,25 @@ public class ProductServiceImpl implements ProductService {
 	private ModelMapper modelMapper;
 
 	@Override
-	public void getProductWithPagination(int pageNo, int pageSize, String sortBy, String sortDir) {
+	public ProductResponse getProductWithPagination(int pageNo, int pageSize, String sortBy, String sortDir) {
 
 		Pageable pageable = PageRequest.of(pageNo, pageSize);
-		Page<Product> allPages = productRepo.findAll(pageable);
+		Page<Product> page = productRepo.findAll(pageable);
 
-		int totalPages = allPages.getTotalPages();
-		long totalElements = allPages.getTotalElements();
+		List<Product> products = page.getContent();
 
-		List<Product> content = allPages.getContent();
-		boolean firstPage = allPages.isFirst();
-		boolean lastPage = allPages.isLast();
-		
-		
+		List<ProductDto> productDtos = products.stream().map(prod -> modelMapper.map(prod, ProductDto.class))
+				.collect(Collectors.toList());
+
+		long totalElements = page.getTotalElements();
+		int totalPages = page.getTotalPages();
+		boolean first = page.isFirst();
+		boolean last = page.isLast();
+
+		ProductResponse productResponse = ProductResponse.builder().products(productDtos).totalElements(totalElements)
+				.totalPages(totalPages).isFirst(first).isLast(last).pageNo(pageNo).pageSize(pageSize).build();
+
+		return productResponse;
 	}
 
 	@Override

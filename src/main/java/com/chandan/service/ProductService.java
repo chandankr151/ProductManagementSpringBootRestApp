@@ -3,7 +3,7 @@ package com.chandan.service;
 import java.util.List;
 
 import com.chandan.dto.ProductDto;
-import com.chandan.model.Product;
+import com.chandan.dto.ProductResponse;
 
 public interface ProductService {
 
@@ -15,6 +15,6 @@ public interface ProductService {
 
 	Boolean deleteProductById(Integer productId);
 
-	void getProductWithPagination(int pageNo, int pageSize, String sortBy, String sortDir);
+	ProductResponse getProductWithPagination(int pageNo, int pageSize, String sortBy, String sortDir);
 
 }

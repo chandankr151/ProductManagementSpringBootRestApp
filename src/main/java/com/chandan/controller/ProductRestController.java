@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.chandan.dto.ProductDto;
+import com.chandan.dto.ProductResponse;
 import com.chandan.service.ProductService;
 
 @RestController
@@ -61,6 +63,27 @@ public class ProductRestController {
 			return ResponseEntity.ok("Product deleted successfully");
 		} else {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found or could not be deleted");
+		}
+	}
+
+	@GetMapping(path = "/paginatedProduct")
+	public ResponseEntity<?> getProductsPaginate(@RequestParam(name = "pageNo") Integer pageNo,
+			@RequestParam(name = "pageSize") Integer pageSize) {
+		{
+
+			ProductResponse productResponse = null;
+
+			try {
+				productResponse = productService.getProductWithPagination(pageNo, pageSize, null, null);
+				if (ObjectUtils.isEmpty(productResponse)) {
+					return ResponseEntity.status(HttpStatus.NO_CONTENT).body("No Content Available");
+				} else {
+					return ResponseEntity.status(HttpStatus.OK).body(productResponse);
+				}
+			} catch (Exception ex) {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+						.body("Internal Server Error has occured");
+			}
 		}
 	}
 }
