@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -28,7 +29,13 @@ public class ProductServiceImpl implements ProductService {
 	@Override
 	public ProductResponse getProductWithPagination(int pageNo, int pageSize, String sortBy, String sortDir) {
 
-		Pageable pageable = PageRequest.of(pageNo, pageSize);
+//		Sort sort1 = Sort.by(sortBy).ascending();
+//		Sort sort2 = Sort.by(sortBy).descending();
+		
+		Sort sort  = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending() ;
+		
+		Pageable pageable = PageRequest.of(pageNo, pageSize,sort);
+		
 		Page<Product> page = productRepo.findAll(pageable);
 
 		List<Product> products = page.getContent();
