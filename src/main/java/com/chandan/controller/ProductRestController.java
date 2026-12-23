@@ -68,16 +68,18 @@ public class ProductRestController {
 
 	@GetMapping(path = "/paginatedProduct")
 	public ResponseEntity<?> getProductsPaginate(@RequestParam(name = "pageNo", defaultValue = "0") Integer pageNo,
-			@RequestParam(name = "pageSize", defaultValue = "2") Integer pageSize,
-			@RequestParam(name="sortBy",defaultValue="price") String sortBy,
-			@RequestParam(name="sortDir", defaultValue="asc") String sortDir
-			
-			) {
-		{
+			@RequestParam(name = "pageSize") Integer pageSize,
+			@RequestParam(name = "sortBy", defaultValue = "price") String sortBy,
+			@RequestParam(name = "sortDir", defaultValue = "asc") String sortDir) {
+		
 
 			ProductResponse productResponse = null;
 
+//			String name = null;
+//			name.toUpperCase();
+			
 			try {
+				
 				productResponse = productService.getProductWithPagination(pageNo, pageSize, sortBy, sortDir);
 				if (ObjectUtils.isEmpty(productResponse)) {
 					return ResponseEntity.status(HttpStatus.NO_CONTENT).body("No Content Available");
@@ -88,6 +90,5 @@ public class ProductRestController {
 				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 						.body("Internal Server Error has occured");
 			}
-		}
 	}
 }
